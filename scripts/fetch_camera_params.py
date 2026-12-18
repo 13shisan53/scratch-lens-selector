@@ -1,4 +1,4 @@
-"""为筛选后的相机补抓详情参数（像元尺寸、靶面尺寸、快门等）。
+"""为筛选后的海康相机补抓详情参数（像元尺寸、靶面尺寸、快门等）。
 
 数据来源：官网详情页同一接口
   GET https://www.hikrobotics.com/cn/Api/Foreground/Vision/VisionProductConfig?id=<productId>
@@ -10,13 +10,28 @@
 import json
 import os
 import re
+import threading
 import time
-import urllib.request
+
+import requests
+from requests.adapters import HTTPAdapter
 from concurrent.futures import ThreadPoolExecutor
 
 API = "https://www.hikrobotics.com/cn/Api/Foreground/Vision/VisionProductConfig?id="
 KEEP = ["传感器型号", "分辨率", "像元尺寸", "靶面尺寸", "最大帧率", "数据接口",
         "黑白/彩色", "快门", "信噪比", "曝光时间", "功耗", "镜头接口", "尺寸"]
+
+_local = threading.local()
+
+
+def session():
+    s = getattr(_local, "s", None)
+    if s is None:
+        s = requests.Session()
+        s.headers.update({"User-Agent": "Mozilla/5.0", "Accept": "application/json"})
+        s.mount("https://", HTTPAdapter(pool_connections=4, pool_maxsize=8, max_retries=2))
+        _local.s = s
+    return s
 
 
 def res_mp(s):
@@ -31,20 +46,20 @@ def load():
 
 
 def pick(cam):
-    """选型工具需要的子集：黑白、GigE/USB3、1.2MP~20MP。"""
+    """选型工具需要的子集：黑白、0.4~20MP、GigE/USB3/10GigE/CoaXPress。"""
     s = cam["spec"]
     mp = res_mp(s.get("分辨率") or "")
     iface = s.get("数据接口") or ""
     mono = "黑白" in (s.get("黑白/彩色") or "")
-    return mono and 1.2 <= mp <= 20 and ("GigE" in iface or "USB" in iface)
+    return mono and 0.4 <= mp <= 20 and any(
+        k in iface for k in ("GigE", "USB", "10 Gigabit", "CoaXPress", "Camera Link"))
 
 
 def fetch(cam):
     try:
-        req = urllib.request.Request(API + str(cam["id"]), headers={
-            "User-Agent": "Mozilla/5.0", "Accept": "application/json"})
-        with urllib.request.urlopen(req, timeout=30) as r:
-            j = json.loads(r.read().decode())
+        r = session().get(API + str(cam["id"]), timeout=40)
+        r.raise_for_status()
+        j = r.json()
         params = {}
         for item in j.get("data") or []:
             n = (item.get("name") or "").strip()
@@ -65,7 +80,7 @@ def main():
         for r in ex.map(fetch, cams):
             out.append(r)
             done += 1
-            if done % 25 == 0:
+            if done % 50 == 0:
                 print("  %d/%d" % (done, len(cams)))
     ok = [r for r in out if "params" in r and r["params"]]
     path = os.path.join(here, "data", "hik_camera_params.json")
