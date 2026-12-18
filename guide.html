@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>原理与打光 · 划痕检测光学选型助手</title>
+<meta name="description" content="划痕检测光学选型公式、镜头与景深 / 曝光 / 带宽校核方法、双品牌评分逻辑与材质打光策略对照表。">
+<meta name="theme-color" content="#080c12">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body class="page-guide">
+<header class="nav">
+  <div class="nav-in">
+    <a class="brand" href="index.html" title="返回首页">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#3fd0b9" stroke-width="1.9" stroke-linecap="round">
+          <circle cx="12" cy="12" r="8.2" stroke-opacity=".55"/>
+          <circle cx="12" cy="12" r="3.4"/>
+          <path d="M12 3.8v3M12 17.2v3M3.8 12h3M17.2 12h3"/>
+        </svg>
+      </span>
+      <span class="brand-txt"><b>划痕检测选型助手</b><small>Scratch Lens Selector</small></span>
+    </a>
+    <nav class="nav-links" aria-label="主导航"><a href="index.html">首页</a><a href="select.html">选型计算</a><a href="library.html">型号数据库</a><a href="guide.html" class="on">原理与打光</a></nav>
+    <span class="nav-ver">v3.1</span>
+  </div>
+</header>
+
+<section class="section tight">
+  <div class="wrap">
+    <div class="lib-head" style="margin-bottom:14px">
+      <div>
+        <span class="eyebrow">Guide</span>
+        <h1>选型原理与打光参考</h1>
+        <p class="lead">工具里的每一条推荐都可以手工复算。本页把精度链、镜头与景深、曝光与带宽、光源与控制器策略写成可读的公式与对照表，方便评审或写进方案文档。</p>
+      </div>
+    </div>
+    <div class="toc">
+      <a href="#precision">01 精度链</a>
+      <a href="#lens">02 镜头与景深</a>
+      <a href="#exposure">03 曝光与带宽</a>
+      <a href="#scoring">04 双品牌评分</a>
+      <a href="#lighting">05 打光对照表</a>
+      <a href="#figures">06 示意图</a>
+      <a href="#limits">07 局限与复核</a>
+    </div>
+  </div>
+</section>
+
+<section class="section tight" id="precision">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">01 · Resolution</span>
+      <h2 class="h2">精度链：从划痕宽度到所需像素</h2>
+    </div>
+    <div class="grid-2">
+      <div class="prose">
+        <p>划痕检测的第一性要求是<b>「最小划痕在图像里占几个像素」</b>。工程上通常要求缺陷至少覆盖 <b>3 px</b>（推荐值，勉强可接受 2 px，高可靠 4–5 px）。由此可反推出相机的最小分辨率需求：</p>
+        <div class="formula">所需精度 acc = 最小划痕宽度 ÷ 缺陷像素数
+所需像素 W = ⌈FOV-W ÷ acc⌉
+所需像素 H = ⌈FOV-H ÷ acc⌉</div>
+        <p>两个方向必须同时满足。工具允许相机 <b>旋转 90° 安装</b>，以兼容长宽比与视场相反的情况；实际精度取 <b>FOV-W ÷ 传感器有效宽度</b>。若装饰/实际精度优于需求，会作为「像素冗余」进入评分。</p>
+      </div>
+      <div class="panel panel-pad">
+        <h3>示例：30 × 25 mm 视场 · 0.08 mm 划痕</h3>
+        <div class="prose" style="font-size:12.5px">
+          <p>缺陷像素取 3 px：<b>acc = 0.08 ÷ 3 = 0.02667 mm/px</b>。</p>
+          <p>所需像素：<b>W = ⌈30 ÷ 0.02667⌉ = 1125</b>，<b>H = ⌈25 ÷ 0.02667⌉ = 938</b>。</p>
+          <p>即约 <b>1.06 MP</b> 起步；考虑余量，常见 1.6–2.3 MP 黑白 GigE/USB3 相机即可进入候选，再按帧率、带宽、镜头与光源匹配。</p>
+        </div>
+        <div class="callout" style="margin-top:12px">划痕是细长缺陷，除像素数外还要关注<b>对比度与方向</b>：低角度暗场照明往往比单纯堆高分辨率更有效。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section tight" id="lens">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">02 · Optics</span>
+      <h2 class="h2">镜头、工作距离与景深</h2>
+    </div>
+    <div class="grid-2">
+      <div class="prose">
+        <p><b>FA 镜头</b>按目标视场反算工作距离。设传感器有效宽高为 <em>sw × sh</em>，取最小放大倍率保证两方向都覆盖：</p>
+        <div class="formula">β = min(sw ÷ FOV-W, sh ÷ FOV-H)
+所需工作距离 WD ≈ f · (1 + β) ÷ β
+中位 WD 目标焦距 f ≈ WD-mid · β ÷ (1 + β)</div>
+        <p>约束：卡口一致（C 镜头可经接圈用于 CS 相机）、镜头像面 ≥ 传感器对角线、最近物距 ≤ 目标工作距离、WD 落在允许区间内且尽量靠近中位值。</p>
+        <p><b>景深</b>按允许弥散圆 2 像元估算，并校核衍射极限：</p>
+        <div class="formula">c = 2 × 像元尺寸
+DOF ≈ 2 · F · c · (1 + β) ÷ β²
+所需 F ≈ DOF-req · β² ÷ (2 · c · (1 + β))
+艾里斑直径 ≈ 2.44 · λ · F（λ ≈ 0.55 μm）
+衍射斑 ≤ 约 2 px 视为可用</div>
+      </div>
+      <div class="prose">
+        <p><b>远心镜头</b>工作距离通常是固定值（110 / 140 / 150 / 200 / 290 / 410 mm 等），选型按倍率匹配：</p>
+        <div class="formula">β-req = min(sw ÷ FOV-W, sh ÷ FOV-H)
+倍率误差 = |β-镜头 − β-req| ÷ β-req ≤ 22%
+镜头像面 ≥ 靶面对角线
+工作距离落在允许区间（放宽 15%）</div>
+        <p>远心方案的优势是无透视误差、适合测量与高反光平面；代价是工作距离固定、视场受限、成本更高。工具默认同时给出远心建议，可取消勾选只看 FA 镜头方案。</p>
+        <div class="callout"><b>小视场提示：</b>0.1 mm 级划痕若配 30 mm 视场，像元通常要达到 2–3 μm 级别；若镜头最近物距或像面覆盖不满足，放宽工作距离或换更高倍率远心通常比继续加高相机像素更有效。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section tight" id="exposure">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">03 · Exposure &amp; Bandwidth</span>
+      <h2 class="h2">曝光、运动模糊与数据带宽</h2>
+    </div>
+    <div class="grid-2">
+      <div class="panel panel-pad">
+        <h3>曝光 / 运动模糊</h3>
+        <div class="prose" style="font-size:12.5px">
+          <p>产线运动方向沿视场短边（FOV-H）时，所需帧率为：</p>
+          <div class="formula">fps-req = 产线速度 ÷ FOV-H
+允许曝光 t-max = 允许模糊(px) × 实际精度(mm/px) ÷ 速度
+fps-req 也可写成 速度 ÷ (像素数 × 精度)</div>
+          <p>若 t-max 远小于相机最短曝光（进入频闪区），工具会提示<b>频闪光源 + 高亮补光</b>，或建议降低产线速度；一味开大光圈会牺牲景深与衍射余量。</p>
+        </div>
+      </div>
+      <div class="panel panel-pad">
+        <h3>接口带宽与降帧</h3>
+        <div class="prose" style="font-size:12.5px">
+          <p>满帧数据率（8bit）：</p>
+          <div class="formula">数据率 MB/s = 宽 × 高 × fps ÷ 10^6
+接口可用带宽（85%）：
+GigE 118 · USB3.0 350 · 10GigE 1100 · CXP 1200 · CameraLink 680</div>
+          <p>超出带宽时按接口上限计算「可用帧率」，若仍满足 fps-req 则只给极小惩罚并标明需降帧；若连降帧都不够则直接排除该相机。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section tight" id="scoring">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">04 · Scoring</span>
+      <h2 class="h2">双品牌同条件匹配与评分</h2>
+    </div>
+    <div class="grid-2">
+      <div class="prose">
+        <p>同一份输入分别在海康与大华两个品牌库内独立匹配，互不串用；每个品牌取「相机 × 镜头 × 光源 × 控制器」综合评分最低的一套，再折算为 0–100 展示分。</p>
+        <div class="formula">相机分 = (像素冗余 − 1) × 权重 + 成本指数 × 系数
+成本指数 = 像素数^0.55 × 接口系数 × (彩色 ? 1.06 : 1)
+惩罚项：板级/裸板 +60 · 双目 +40 · 像元 &lt; 2.5 μm +90
+镜头分：工作距离偏离 × 5000 + 偏离中位 WD × 90 + 像面冗余 × 45 + 畸变 × 4
+方案分 = 相机分 + 镜头分 × 0.12 + 远心分 × 0.08</div>
+      </div>
+      <div class="prose">
+        <p><b>成本优先</b>更在意「像素刚好够用」，<b>性能优先</b>则放宽冗余权重、更愿意留高分辨率与低畸变余量。彩色相机默认加 400 分惩罚（划痕检测优先黑白），仅在「不限」时可进入候选。</p>
+        <div class="callout"><b>为什么同时给两家：</b>海康在售相机与光源型号更全，大华 / 华睿在远心镜头与光源控制器上可直接配齐。并排出方案便于比价、比货期与评估国产化替代，而不是让工具替你做采购决策。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section tight" id="lighting">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">05 · Lighting</span>
+      <h2 class="h2">材质 × 划痕类型打光策略对照表</h2>
+      <p class="lead">按「先定光源类型与颜色，再定光圈」的顺序做打光试验。下表为工具的默认优先顺序，曲面 / 圆柱会自动把无影穹顶光源调到首位。</p>
+    </div>
+    <div class="table-wrap" style="overflow-x:auto">
+      <table>
+        <thead>
+          <tr><th>材质</th><th>线状划痕</th><th>微裂纹</th><th>凹坑 / 压痕</th><th>油污 / 指纹</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><b>金属</b></td><td>环形 → 同轴 → 条形</td><td>环形 → 同轴 → 条形</td><td>穹顶 → 环形 → 同轴</td><td>同轴 → 条形 → 环形</td></tr>
+          <tr><td><b>玻璃 / 透明件</b></td><td>平行面 → 面光 → 环形</td><td>平行面 → 面光 → 同轴</td><td>环形 → 穹顶 → 面光</td><td>面光 → 同轴 → 平行面</td></tr>
+          <tr><td><b>塑料 / 注塑</b></td><td>条形 → 环形 → 同轴</td><td>条形 → 环形 → 同轴</td><td>穹顶 → 条形 → 环形</td><td>同轴 → 条形 → 环形</td></tr>
+          <tr><td><b>涂层 / 漆面</b></td><td>环形 → 条形 → 同轴</td><td>环形 → 条形 → 同轴</td><td>穹顶 → 环形 → 同轴</td><td>同轴 → 条形 → 环形</td></tr>
+          <tr><td><b>陶瓷 / 基板</b></td><td>同轴 → 环形 → 条形</td><td>环形 → 同轴 → 条形</td><td>穹顶 → 环形 → 同轴</td><td>同轴 → 条形 → 环形</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="grid-2" style="margin-top:16px">
+      <div class="prose">
+        <p><b>光源尺寸与控制器：</b></p>
+        <div class="formula">环形：外径建议 ≥ 视场对角线 × 0.85（理想 1.15 倍）
+条形 / 线光：长度建议 ≥ 视场长边 × 1.25
+穹顶 / 面光：发光面 ≥ 视场对角线 × 0.9
+控制器：输出功率 ≥ 光源总功率 × 1.3，通道数 ≥ 光源路数</div>
+      </div>
+      <div class="prose">
+        <p><b>颜色选择经验：</b>金属细划痕常用<b>蓝光</b>（波长短、衍射小、对比度高）；玻璃 / 透明件穿透检测可用<b>红光或平行背光</b>；深色 / 涂层表面可尝试<b>红外</b>减少表面反射干扰。选型工具默认按所选颜色筛选光源，不确定时选「不限」。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section tight" id="figures">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">06 · Visuals</span>
+      <h2 class="h2">示意图与官方参考图</h2>
+    </div>
+    <div class="figs">
+      <div class="fig">
+        <svg viewBox="0 0 320 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="暗场照明示意图">
+          <rect x="0" y="0" width="320" height="150" fill="#0a1016"/>
+          <line x1="0" y1="120" x2="320" y2="120" stroke="#2b3a47"/>
+          <rect x="40" y="118" width="240" height="16" fill="#1d2b36" stroke="#33475a"/>
+          <text x="44" y="146" fill="#6b7783" font-size="9">工件表面</text>
+          <path d="M150 112 l24 6" stroke="#e5645c" stroke-width="2"/>
+          <text x="180" y="108" fill="#e5645c" font-size="9">划痕（凹槽）</text>
+          <line x1="90" y1="60" x2="150" y2="112" stroke="#35b8a5" stroke-width="2"/>
+          <line x1="230" y1="60" x2="170" y2="112" stroke="#35b8a5" stroke-width="2"/>
+          <circle cx="160" cy="46" r="12" fill="#18222c" stroke="#35b8a5"/>
+          <text x="176" y="42" fill="#8b98a5" font-size="9">相机 + 镜头</text>
+          <path d="M118 66 L150 62" stroke="#f2b544" stroke-width="2"/>
+          <path d="M202 66 L170 62" stroke="#f2b544" stroke-width="2"/>
+          <text x="96" y="58" fill="#f2b544" font-size="9">低角度环光</text>
+          <text x="206" y="58" fill="#f2b544" font-size="9">低角度环光</text>
+          <path d="M150 62 L152 110" stroke="#f2b544" stroke-dasharray="3 3"/>
+          <text x="120" y="90" fill="#6b7783" font-size="8">镜面反射不进镜头</text>
+        </svg>
+        <p>暗场照明：低角度掠射，划痕散射进镜头，平整面保持黑</p>
+      </div>
+      <div class="fig"><img src="docs/img/principle.png" alt="选型原理参考图" loading="lazy"><p>光学成像链参考示意</p></div>
+      <div class="fig"><img src="docs/img/camera.png" alt="海康工业相机产品图" loading="lazy"><p>面阵相机（官方产品图）</p></div>
+      <div class="fig"><img src="docs/img/lens.png" alt="FA 镜头产品图" loading="lazy"><p>FA 镜头（官方产品图）</p></div>
+      <div class="fig"><img src="docs/img/light.png" alt="环形光源产品图" loading="lazy"><p>环形光源（官方产品图）</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section tight" id="limits">
+  <div class="wrap">
+    <div class="callout">
+      <b>局限与采购前复核：</b>本工具为几何光学估算（薄透镜 + 像元判据），不包含实际镜头 MTF、畸变分布、照度均匀性、D65/D50 光源光谱与被测面粗糙度差异。型号与参数抓取自海康机器人官网（hikrobotics.com）与大华机器视觉 / 华睿 iRAYPLE 官网（irayple.com），已剔除官网标记「即将退市 / 已下架」的产品。采购前请以官方最新规格书为准，并用真实样件完成打光与成像试验。
+    </div>
+    <div class="cta-band" style="margin-top:22px">
+      <div>
+        <h3>把公式变成一套可采购的方案</h3>
+        <p>回到选型计算，输入你的视场、划痕宽度与产线速度即可得到双品牌对比结果。</p>
+      </div>
+      <div class="cta-row" style="margin:0">
+        <a class="btn primary" href="select.html">开始选型 →</a>
+        <a class="btn ghost" href="library.html">浏览型号库</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<footer class="foot">
+  <div class="foot-in">
+    <div>
+      <div class="foot-brand">划痕检测光学选型助手</div>
+      <p>海康机器人 × 大华机器视觉（华睿 iRAYPLE）双品牌实型号选型工具。型号与参数抓取自厂家官网，仅用于工程估算；采购前请以官方规格书、实拍与打光试验为准。</p>
+    </div>
+    <div class="foot-col">
+      <b>页面</b>
+      <a href="index.html">首页</a>
+      <a href="select.html">选型计算</a>
+      <a href="library.html">型号数据库</a>
+      <a href="guide.html">原理与打光</a>
+    </div>
+    <div class="foot-col">
+      <b>数据与源码</b>
+      <a href="https://www.hikrobotics.com/cn/machinevision" target="_blank" rel="noopener">海康机器人官网</a>
+      <a href="https://www.irayple.com/cn/product/vision" target="_blank" rel="noopener">大华 / 华睿官网</a>
+      <a href="https://github.com/13shisan53/scratch-lens-selector" target="_blank" rel="noopener">GitHub 仓库</a>
+    </div>
+  </div>
+  <div class="foot-bottom">© 2026 scratch-lens-selector · 型号与参数归各自权利人所有 · 数据更新 2026-10-26 22:57:55 / 2026-11-24 09:38:13</div>
+</footer>
+
+<script src="assets/site.js"></script>
+</body>
+</html>

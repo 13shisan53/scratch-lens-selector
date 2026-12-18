@@ -1,9 +1,9 @@
-"""把海康 + 大华（华睿 iRAYPLE）抓取结果整理成选型工具用的统一结构。
+"""把海康 + 大华（华睿 iRAYPLE）抓取结果整理成选型工具用的统一结构，并生成多页面站点。
 
-输入：data/hik_products.json、data/hik_camera_params.json、data/dahua_products.json
+输入：data/hik_products.json、data/hik_camera_params.json、data/dahua_products.json、scripts/layout.html、scripts/pages/*.html
 输出：data/selector-data.js（双品牌统一数据）
       data/dahua-data.js（大华紧凑数据，便于单独引用）
-      index.html（把统一数据内联进 __DATA__ 占位符）
+      index.html / select.html / library.html / guide.html（总网页 + 子网页）
 
 用法：python scripts/build_site.py
 """
@@ -463,19 +463,120 @@ def main():
     with open(os.path.join(HERE, "data", "dahua-data.js"), "w", encoding="utf-8") as f:
         f.write("window.DAHUA = " + json.dumps(dh, ensure_ascii=False, separators=(",", ":")) + ";\n")
 
-    tpl_path = os.path.join(HERE, "scripts", "index.template.html")
-    with open(tpl_path, encoding="utf-8") as f:
-        tpl = f.read()
-    html = tpl.replace("/*__DATA__*/", js)
-    with open(os.path.join(HERE, "index.html"), "w", encoding="utf-8") as f:
-        f.write(html)
+    # ---------------- 多页面站点渲染 ----------------
+    counts = data["meta"]["counts"]
+    brands = data["meta"]["brands"]
+    hik_time = data["meta"]["fetchedAt"]["HIK"]
+    dh_time = data["meta"]["fetchedAt"]["DH"]
+
+    def pct(part, total):
+        return "%.1f" % (part * 100.0 / total) if total else "0"
+
+    tokens = {
+        "CAM": str(counts["cameras"]),
+        "LENS": str(counts["lenses"]),
+        "TELE": str(counts["tele"]),
+        "LIGHT": str(counts["lights"]),
+        "CTRL": str(counts["controls"]),
+        "HIK_TIME": hik_time,
+        "DH_TIME": dh_time,
+        "UPDATED": "%s / %s" % (hik_time, dh_time),
+    }
+    for prefix, key in (("CAM", "cameras"), ("LENS", "lenses"), ("TELE", "tele"), ("LIGHT", "lights")):
+        hik_n = brands["HIK"][key]
+        dh_n = brands["DH"][key]
+        total = counts[key]
+        tokens[prefix] = str(total)
+        tokens[prefix + "_HIK"] = str(hik_n)
+        tokens[prefix + "_DH"] = str(dh_n)
+        tokens[prefix + "_HIK_PCT"] = pct(hik_n, total)
+        tokens[prefix + "_DH_PCT"] = pct(dh_n, total)
+
+    nav_items = [
+        ("index.html", "home", "首页"),
+        ("select.html", "select", "选型计算"),
+        ("library.html", "library", "型号数据库"),
+        ("guide.html", "guide", "原理与打光"),
+    ]
+
+    def nav_html(active):
+        out = []
+        for href, key, label in nav_items:
+            cls = ' class="on"' if key == active else ""
+            out.append('<a href="%s"%s>%s</a>' % (href, cls, label))
+        return "".join(out)
+
+    PAGES = [
+        {
+            "file": "index.html", "key": "home", "template": "home.html",
+            "title": "划痕检测光学选型助手 · 海康 / 大华双品牌",
+            "desc": "输入视场、最小划痕宽度与产线速度，自动给出海康机器人与大华（华睿 iRAYPLE）双品牌相机 + FA / 远心镜头 + 光源 + 控制器的可落地光学选型方案，并完成精度、带宽、曝光、景深、衍射与像面覆盖校核。",
+            "meta": "",
+            "scripts": ["assets/site.js"],
+        },
+        {
+            "file": "select.html", "key": "select", "template": "select.html",
+            "title": "选型计算 · 划痕检测光学选型助手",
+            "desc": "输入检测条件，双品牌同条件对比相机、FA / 远心镜头、光源与控制器，并导出 BOM / CSV / PDF。",
+            "meta": '<script src="data/selector-data.js"></script>',
+            "scripts": ["assets/site.js", "assets/select.js"],
+        },
+        {
+            "file": "library.html", "key": "library", "template": "library.html",
+            "title": "型号数据库 · 划痕检测光学选型助手",
+            "desc": "海康机器人 × 大华华睿官网在售工业相机、FA 镜头、远心镜头、光源与控制器全量型号库，可搜索、排序、按品牌筛选。",
+            "meta": '<script src="data/selector-data.js"></script>',
+            "scripts": ["assets/site.js", "assets/library.js"],
+        },
+        {
+            "file": "guide.html", "key": "guide", "template": "guide.html",
+            "title": "原理与打光 · 划痕检测光学选型助手",
+            "desc": "划痕检测光学选型公式、镜头与景深 / 曝光 / 带宽校核方法、双品牌评分逻辑与材质打光策略对照表。",
+            "meta": "",
+            "scripts": ["assets/site.js"],
+        },
+    ]
+
+    layout_path = os.path.join(HERE, "scripts", "layout.html")
+    with open(layout_path, encoding="utf-8") as f:
+        layout = f.read()
+
+    leftover = re.compile(r"\{\{[A-Z0-9_]+\}\}")
+    for pg in PAGES:
+        tpl_path = os.path.join(HERE, "scripts", "pages", pg["template"])
+        with open(tpl_path, encoding="utf-8") as f:
+            body = f.read()
+        scripts = "\n".join('<script src="%s"></script>' % s for s in pg["scripts"])
+        for k, v in tokens.items():
+            body = body.replace("{{" + k + "}}", v)
+        repl = {
+            "TITLE": pg["title"],
+            "DESC": pg["desc"],
+            "PAGE": pg["key"],
+            "NAV": nav_html(pg["key"]),
+            "BODY": body,
+            "UPDATED": tokens["UPDATED"],
+            "META_SCRIPT": pg["meta"],
+            "SCRIPTS": scripts,
+        }
+        html = layout
+        for k, v in repl.items():
+            html = html.replace("{{" + k + "}}", v)
+        left = leftover.findall(html)
+        if left:
+            raise RuntimeError("%s 存在未替换占位符：%s" % (pg["file"], ", ".join(sorted(set(left)))))
+        with open(os.path.join(HERE, pg["file"]), "w", encoding="utf-8") as f:
+            f.write(html)
 
     print("cameras=%d (HIK %d / DH %d)" % (
-        len(cameras), data["meta"]["brands"]["HIK"]["cameras"], data["meta"]["brands"]["DH"]["cameras"]))
+        len(cameras), brands["HIK"]["cameras"], brands["DH"]["cameras"]))
     print("lenses=%d tele=%d lights=%d controls=%d" % (len(lenses), len(tele), len(lights), len(controls)))
-    print("selector-data.js %.1f KB / index.html %.1f KB" % (
-        os.path.getsize(os.path.join(HERE, "data", "selector-data.js")) / 1024,
-        os.path.getsize(os.path.join(HERE, "index.html")) / 1024))
+    for name in ("selector-data.js", "dahua-data.js"):
+        p = os.path.join(HERE, "data", name)
+        print("%s %.1f KB" % (name, os.path.getsize(p) / 1024))
+    for pg in PAGES:
+        p = os.path.join(HERE, pg["file"])
+        print("%s %.1f KB" % (pg["file"], os.path.getsize(p) / 1024))
 
 
 if __name__ == "__main__":

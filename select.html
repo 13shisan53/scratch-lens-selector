@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>选型计算 · 划痕检测光学选型助手</title>
+<meta name="description" content="输入检测条件，双品牌同条件对比相机、FA / 远心镜头、光源与控制器，并导出 BOM / CSV / PDF。">
+<meta name="theme-color" content="#080c12">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body class="page-select">
+<header class="nav">
+  <div class="nav-in">
+    <a class="brand" href="index.html" title="返回首页">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#3fd0b9" stroke-width="1.9" stroke-linecap="round">
+          <circle cx="12" cy="12" r="8.2" stroke-opacity=".55"/>
+          <circle cx="12" cy="12" r="3.4"/>
+          <path d="M12 3.8v3M12 17.2v3M3.8 12h3M17.2 12h3"/>
+        </svg>
+      </span>
+      <span class="brand-txt"><b>划痕检测选型助手</b><small>Scratch Lens Selector</small></span>
+    </a>
+    <nav class="nav-links" aria-label="主导航"><a href="index.html">首页</a><a href="select.html" class="on">选型计算</a><a href="library.html">型号数据库</a><a href="guide.html">原理与打光</a></nav>
+    <span class="nav-ver">v3.1</span>
+  </div>
+</header>
+
+<div class="tool-page">
+  <div class="wrap">
+    <div class="lib-head">
+      <div>
+        <span class="eyebrow">Selector</span>
+        <h1>选型计算</h1>
+        <p class="lead">输入检测条件，同时给出<b>海康</b>与<b>大华（华睿 iRAYPLE）</b>两套「相机 + FA / 远心镜头 + 光源 + 控制器」方案，并完成精度、带宽、帧率、曝光、景深、衍射与像面覆盖校核。</p>
+      </div>
+      <div class="lib-total">
+        <span>参与匹配 <b>675</b> 相机</span>
+        <span><b>172</b> FA 镜头</span>
+        <span><b>347</b> 远心</span>
+        <span><b>885</b> 光源</span>
+      </div>
+    </div>
+
+    <div class="tool">
+      <section class="panel form" aria-label="检测条件">
+        <div class="panel-head">
+          <h2>1. 检测条件</h2>
+          <span class="hint-inline">改动即时重算</span>
+        </div>
+        <div class="form-body">
+          <div class="group">
+            <div class="group-t">视野与精度</div>
+            <div class="grid2">
+              <div class="row"><label for="fovW">视场宽 FOV-W (mm)</label><input id="fovW" type="number" value="30" step="1" min="0.1"></div>
+              <div class="row"><label for="fovH">视场高 FOV-H (mm)</label><input id="fovH" type="number" value="25" step="1" min="0.1"></div>
+            </div>
+            <div class="grid2">
+              <div class="row"><label for="defect">最小划痕宽度 (mm)</label><input id="defect" type="number" value="0.08" step="0.005" min="0.001"></div>
+              <div class="row"><label for="pxPer">缺陷占几像素</label>
+                <select id="pxPer">
+                  <option value="2">2 px（勉强）</option>
+                  <option value="3" selected>3 px（推荐）</option>
+                  <option value="4">4 px（高可靠）</option>
+                  <option value="5">5 px（严苛）</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid2">
+              <div class="row"><label for="blurPx">允许运动模糊 (px)</label>
+                <select id="blurPx"><option value="0.5" selected>0.5 px（清晰）</option><option value="1">1 px（可用）</option><option value="2">2 px（宽松）</option></select>
+              </div>
+              <div class="row"><label for="dofReq">景深要求 (mm)</label><input id="dofReq" type="number" value="0.5" step="0.1" min="0"></div>
+            </div>
+          </div>
+
+          <div class="group">
+            <div class="group-t">工作距离与产线</div>
+            <div class="grid2">
+              <div class="row"><label for="wdMin">工作距离下限 (mm)</label><input id="wdMin" type="number" value="150" step="10" min="1"></div>
+              <div class="row"><label for="wdMax">工作距离上限 (mm)</label><input id="wdMax" type="number" value="250" step="10" min="1"></div>
+            </div>
+            <div class="grid2">
+              <div class="row"><label for="speed">产线速度 (mm/s)</label><input id="speed" type="number" value="50" step="10" min="0"></div>
+              <div class="row"><label for="color">光照颜色偏好</label>
+                <select id="color">
+                  <option value="">不限</option>
+                  <option value="白光" selected>白光（通用）</option>
+                  <option value="蓝光">蓝光（金属细划痕）</option>
+                  <option value="红光">红光（穿透 / 涂层）</option>
+                  <option value="IR">红外（非接触 / 暗色）</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="group">
+            <div class="group-t">被测场景</div>
+            <div class="row"><label for="material">被测材质</label>
+              <select id="material">
+                <option value="金属" selected>金属（拉丝 / 抛光 / 喷砂）</option>
+                <option value="玻璃">玻璃 / 透明件</option>
+                <option value="塑料">塑料 / 注塑</option>
+                <option value="涂层">涂层 / 漆面</option>
+                <option value="陶瓷">陶瓷 / 陶瓷基板</option>
+              </select>
+            </div>
+            <div class="grid2">
+              <div class="row"><label for="scratch">划痕类型</label>
+                <select id="scratch">
+                  <option value="线状划痕" selected>线状划痕</option>
+                  <option value="微裂纹">微裂纹</option>
+                  <option value="凹坑">凹坑 / 压痕</option>
+                  <option value="油污">油污 / 指纹</option>
+                </select>
+              </div>
+              <div class="row"><label for="surface">表面形状</label>
+                <select id="surface">
+                  <option value="平面" selected>平面</option>
+                  <option value="圆柱">圆柱 / 回转体</option>
+                  <option value="曲面">自由曲面</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="group">
+            <div class="group-t">选型偏好</div>
+            <div class="row"><label for="brandMode">相机品牌</label>
+              <select id="brandMode">
+                <option value="both" selected>双品牌对比（推荐）</option>
+                <option value="DH">只看大华</option>
+                <option value="HIK">只看海康</option>
+              </select>
+            </div>
+            <div class="grid2">
+              <div class="row"><label for="monoMode">黑白 / 彩色</label>
+                <select id="monoMode">
+                  <option value="prefer" selected>黑白优先</option>
+                  <option value="only">仅黑白</option>
+                  <option value="any">不限</option>
+                </select>
+              </div>
+              <div class="row"><label for="iface">接口偏好</label>
+                <select id="iface">
+                  <option value="" selected>不限</option>
+                  <option value="GigE">GigE</option>
+                  <option value="USB3.0">USB3.0</option>
+                  <option value="10GigE">10GigE</option>
+                  <option value="CoaXPress">CoaXPress</option>
+                </select>
+              </div>
+            </div>
+            <div class="row"><label for="priority">选型取向</label>
+              <select id="priority">
+                <option value="cost" selected>成本优先（够用就好）</option>
+                <option value="perf">性能优先（留余量）</option>
+              </select>
+            </div>
+            <div class="row">
+              <label class="checkline"><input id="wantTele" type="checkbox" checked> 同时给出远心镜头方案</label>
+              <label class="checkline" style="margin-top:6px"><input id="allowRot" type="checkbox" checked> 允许相机旋转 90° 安装</label>
+            </div>
+          </div>
+        </div>
+        <div class="form-actions">
+          <div class="btnrow">
+            <button id="calc" type="button">生成选型方案</button>
+            <button id="reset" class="ghost" type="button">恢复默认</button>
+          </div>
+          <p class="hint">计算为几何光学估算（薄透镜 + 像元判据）。采购前请用官方规格书、实拍与打光试验复核。</p>
+        </div>
+      </section>
+
+      <section class="results" id="results">
+        <div class="result-head">
+          <h2>2. 选型结果</h2>
+          <span class="chip" id="res-note">正在计算…</span>
+        </div>
+        <div id="out" class="cards"><div class="empty">正在计算…</div></div>
+        <div class="card" style="margin-top:12px">
+          <h3>需要核对更多型号？</h3>
+          <div class="src">选型结果只推荐满足条件的首选与备选。想看全部在售型号与参数，可进入 <a href="library.html">型号数据库</a>；想了解公式与打光思路，见 <a href="guide.html">原理与打光</a>。</div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+
+<footer class="foot">
+  <div class="foot-in">
+    <div>
+      <div class="foot-brand">划痕检测光学选型助手</div>
+      <p>海康机器人 × 大华机器视觉（华睿 iRAYPLE）双品牌实型号选型工具。型号与参数抓取自厂家官网，仅用于工程估算；采购前请以官方规格书、实拍与打光试验为准。</p>
+    </div>
+    <div class="foot-col">
+      <b>页面</b>
+      <a href="index.html">首页</a>
+      <a href="select.html">选型计算</a>
+      <a href="library.html">型号数据库</a>
+      <a href="guide.html">原理与打光</a>
+    </div>
+    <div class="foot-col">
+      <b>数据与源码</b>
+      <a href="https://www.hikrobotics.com/cn/machinevision" target="_blank" rel="noopener">海康机器人官网</a>
+      <a href="https://www.irayple.com/cn/product/vision" target="_blank" rel="noopener">大华 / 华睿官网</a>
+      <a href="https://github.com/13shisan53/scratch-lens-selector" target="_blank" rel="noopener">GitHub 仓库</a>
+    </div>
+  </div>
+  <div class="foot-bottom">© 2026 scratch-lens-selector · 型号与参数归各自权利人所有 · 数据更新 2026-10-26 22:57:55 / 2026-11-24 09:38:13</div>
+</footer>
+<script src="data/selector-data.js"></script>
+<script src="assets/site.js"></script>
+<script src="assets/select.js"></script>
+</body>
+</html>

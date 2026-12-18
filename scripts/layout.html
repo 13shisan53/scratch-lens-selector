@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<meta name="description" content="{{DESC}}">
+<meta name="theme-color" content="#080c12">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body class="page-{{PAGE}}">
+<header class="nav">
+  <div class="nav-in">
+    <a class="brand" href="index.html" title="返回首页">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#3fd0b9" stroke-width="1.9" stroke-linecap="round">
+          <circle cx="12" cy="12" r="8.2" stroke-opacity=".55"/>
+          <circle cx="12" cy="12" r="3.4"/>
+          <path d="M12 3.8v3M12 17.2v3M3.8 12h3M17.2 12h3"/>
+        </svg>
+      </span>
+      <span class="brand-txt"><b>划痕检测选型助手</b><small>Scratch Lens Selector</small></span>
+    </a>
+    <nav class="nav-links" aria-label="主导航">{{NAV}}</nav>
+    <span class="nav-ver">v3.1</span>
+  </div>
+</header>
+
+{{BODY}}
+
+<footer class="foot">
+  <div class="foot-in">
+    <div>
+      <div class="foot-brand">划痕检测光学选型助手</div>
+      <p>海康机器人 × 大华机器视觉（华睿 iRAYPLE）双品牌实型号选型工具。型号与参数抓取自厂家官网，仅用于工程估算；采购前请以官方规格书、实拍与打光试验为准。</p>
+    </div>
+    <div class="foot-col">
+      <b>页面</b>
+      <a href="index.html">首页</a>
+      <a href="select.html">选型计算</a>
+      <a href="library.html">型号数据库</a>
+      <a href="guide.html">原理与打光</a>
+    </div>
+    <div class="foot-col">
+      <b>数据与源码</b>
+      <a href="https://www.hikrobotics.com/cn/machinevision" target="_blank" rel="noopener">海康机器人官网</a>
+      <a href="https://www.irayple.com/cn/product/vision" target="_blank" rel="noopener">大华 / 华睿官网</a>
+      <a href="https://github.com/13shisan53/scratch-lens-selector" target="_blank" rel="noopener">GitHub 仓库</a>
+    </div>
+  </div>
+  <div class="foot-bottom">© 2026 scratch-lens-selector · 型号与参数归各自权利人所有 · 数据更新 {{UPDATED}}</div>
+</footer>
+{{META_SCRIPT}}
+{{SCRIPTS}}
+</body>
+</html>

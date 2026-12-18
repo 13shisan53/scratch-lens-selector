@@ -1,10 +1,21 @@
 # 划痕检测光学选型助手 · 海康 / 大华双品牌实型号版
 
-一个打开即用的单页工具：输入检测条件，同时给出 **海康机器人** 与 **大华机器视觉（华睿 iRAYPLE）** 两套「**相机 + 镜头（FA / 远心）+ 光源 + 光源控制器**」真实型号方案，并完成精度、带宽、帧率、曝光/运动模糊、景深、衍射极限、像面覆盖、卡口、光源尺寸与控制器功率校核。
+一个打开即用的多页面选型工具（**总览首页 + 选型计算 / 型号数据库 / 原理与打光** 三个子页）：输入检测条件，同时给出 **海康机器人** 与 **大华机器视觉（华睿 iRAYPLE）** 两套「**相机 + 镜头（FA / 远心）+ 光源 + 光源控制器**」真实型号方案，并完成精度、带宽、帧率、曝光/运动模糊、景深、衍射极限、像面覆盖、卡口、光源尺寸与控制器功率校核。
 
 > 所有型号与参数（分辨率、像元、靶面、帧率、接口、焦距、倍率、功率、通道数…）均抓取自 [hikrobotics.com](https://www.hikrobotics.com/cn/machinevision) 与 [irayple.com](https://www.irayple.com/cn/product/vision) 产品页，**官网非在售（即将退市 / 已下架）型号已剔除**。工具只做**几何光学估算**，采购前以官方规格书与实拍为准。
 
-![工具界面](docs/img/screenshot.png)
+![总览首页](docs/img/screenshot.png)
+
+![选型计算](docs/img/screenshot-select.png)
+
+### 页面结构
+
+| 页面 | 作用 |
+|---|---|
+| [`index.html`](index.html) | **总览首页**：数据规模、三步流程、功能说明、数据覆盖表与各页面入口（不加载 664 KB 数据，打开更快） |
+| [`select.html`](select.html) | **选型计算**：条件输入、双品牌方案对比、校核清单、BOM / CSV / 打印 PDF |
+| [`library.html`](library.html) | **型号数据库**：五大品类全量型号表，分页加载（每页 200 条）、关键字搜索、表头排序、品牌筛选、`#cameras/#lenses/#tele/#lights/#controls` 直达页签 |
+| [`guide.html`](guide.html) | **原理与打光**：精度链、镜头与景深、曝光与带宽、评分逻辑、材质 × 划痕打光对照表、示意图与参考图 |
 
 ---
 
@@ -34,7 +45,7 @@ data/hik_products.json         # 海康官网列表全量（相机/镜头/光源
 data/hik_camera_params.json    # 海康相机详情参数（264 款）
 data/dahua_products.json       # 大华官网全量+详情参数（约 2 MB）
 data/dahua_details.json        # 大华详情抓取缓存（便于续抓）
-data/selector-data.js          # 双品牌统一紧凑数据（工具内联用）
+data/selector-data.js          # 双品牌统一紧凑数据（子页以 <script src> 外链加载，离线 file:// 可用）
 data/dahua-data.js             # 仅大华的紧凑数据（便于单独引用）
 ```
 
@@ -100,49 +111,63 @@ data/dahua-data.js             # 仅大华的紧凑数据（便于单独引用�
 
 ## 3. 新增功能
 
+- **总页 + 子页站点结构**：`index.html` 总览首页与 `select.html` / `library.html` / `guide.html` 三个子页共享导航、样式与脚本；首页不加载数据文件，子页按需加载。
 - **双品牌同条件对比**：一次计算同时给出海康与大华两套方案 + 对比表 + 综合评分 + 推荐标记；也可只看单品牌。
 - **完整校核链**：在 v2 的精度/带宽/像面基础上，新增曝光/运动模糊、景深、衍射极限、卡口、光源尺寸、控制器功率。
 - **可落地交付物**：BOM 清单一键复制、导出 CSV（带 BOM，Excel 直接打开）、打印 / PDF（专门的打印样式，隐藏输入区与按钮）。
-- **全量数据表**：相机 / FA 镜头 / 远心 / 光源 / 控制器五个页签，支持关键词搜索、品牌筛选、点击表头排序。
+- **全量数据表**：相机 / FA 镜头 / 远心 / 光源 / 控制器五个页签，分页加载（每页 200 条，可「加载更多」），支持关键词搜索、品牌筛选、点击表头排序。
 - **参数记忆**：所有输入保存在浏览器 `localStorage`，下次打开自动恢复；「恢复默认」一键清空。
-- 暗场照明原理示意图与打光要点直接内置在页面中。
+- **原理与打光子页**：公式卡片、材质打光对照表、暗场照明示意图与官方参考图集中呈现。
 
 ---
 
 ## 4. 使用方式
 
-- **在线**：打开仓库根目录的 `index.html`（或 GitHub Pages 链接）。
-- **离线**：直接双击 `index.html`（数据已内联，无需联网、无需构建）。
+- **在线**：打开仓库根目录的 `index.html`（或 GitHub Pages 链接），通过顶部导航进入三个子页。
+- **离线**：直接双击 `index.html`（所有脚本、样式与数据均为同目录相对路径，无需联网、无需构建）；桌面快捷方式打开后同样可跳转全部子页。
 - **桌面快捷方式**：运行 `powershell -ExecutionPolicy Bypass -File scripts/create_shortcut.ps1`，会在桌面创建「划痕检测选型助手」快捷方式，直接指向本仓库的 `index.html`。
 - 调整左侧任一参数会即时重算；修改后约 0.2 秒自动保存。
+- 直接打开子页也可用：`select.html`（选型计算）、`library.html#tele`（型号库远心页签）、`guide.html`（原理与打光）。
 
 ---
 
 ## 5. 目录结构
 
 ```
-index.html                     # 工具本体（数据已内联，单文件可用）
+index.html                     # 总览首页（构建产物）
+select.html                    # 子页：选型计算
+library.html                   # 子页：型号数据库
+guide.html                     # 子页：原理与打光
+assets/
+  site.css                     # 全站设计系统、响应式与打印样式
+  site.js                      # 共享工具（fmt / esc / clamp / toast）
+  select.js                    # 选型计算逻辑
+  library.js                   # 型号库表格（分页 / 搜索 / 排序 / 品牌筛选）
 data/                          # 官网原始抓取 + 紧凑 JS 数据
 scripts/
   fetch_hik.py                 # 海康：抓取产品列表（相机/镜头/光源，分页）
   fetch_camera_params.py       # 海康：并发抓取相机详情（像元、靶面、曝光…）
   fetch_dahua.py               # 大华：抓取分类/系列/列表/详情（含缓存与连接复用）
-  build_site.py                # 双品牌数据归一化 + 注入模板，生成 index.html
+  build_site.py                # 双品牌数据归一化 + 渲染 layout/pages 为 4 个页面
   create_shortcut.ps1          # 在桌面创建快捷方式
-  index.template.html          # 页面模板与全部选型逻辑（含 __DATA__ 占位符）
-docs/img/                      # 官方产品图、原理图与工具截图
+  layout.html                  # 全站外壳（导航 / 页脚 / 占位符）
+  pages/home.html              # 首页片段
+  pages/select.html            # 选型页片段
+  pages/library.html           # 型号库片段
+  pages/guide.html             # 原理与打光片段
+docs/img/                      # 官方产品图、原理图与各页面截图
 article/                       # 公众号长文（Word / PDF）与生成脚本
 requirements.txt               # Python 依赖
 ```
 
-### 更新数据
+### 更新数据 / 重新构建
 
 ```bash
 pip install -r requirements.txt
 python scripts/fetch_hik.py            # 海康列表：相机 / 镜头 / 光源
 python scripts/fetch_camera_params.py  # 海康相机详情（并发）
 python scripts/fetch_dahua.py          # 大华全品类列表 + 详情（自动复用缓存）
-python scripts/build_site.py           # 重新生成 data/*.js 与 index.html
+python scripts/build_site.py           # 重新生成 data/*.js 与 index/select/library/guide.html
 ```
 
 接口说明（均为官网前台接口，无需登录）：
@@ -160,6 +185,10 @@ python scripts/build_site.py           # 重新生成 data/*.js 与 index.html
 |---|---|
 | ![相机](docs/img/camera.png) 面阵相机（海康 MV-CS050 系列） | ![镜头](docs/img/lens.png) FA 镜头（MVL-HF 系列） |
 | ![光源](docs/img/light.png) 环形光源（MV-LRDS 系列） | 暗场照明原理见下方 |
+
+![型号数据库](docs/img/screenshot-library.png)
+
+![原理与打光](docs/img/screenshot-guide.png)
 
 ![选型原理与产品参考](docs/img/principle.png)
 
@@ -183,6 +212,7 @@ python scripts/build_site.py           # 重新生成 data/*.js 与 index.html
 
 | 版本 | 内容 |
 |---|---|
+| **v3.1** | 重构为「总览首页 `index.html` + 子页 `select.html` / `library.html` / `guide.html`」多页面站点；共享 `assets/site.css` 与 `assets/site.js`；首页统计由构建期注入且不加载数据文件；型号库改为每页 200 条 + 加载更多并支持 `#页签` 直达；新增原理与打光子页（公式卡、打光对照表、示意图）；样式与交互整体精修 |
 | **v3.0** | 加入**大华机器视觉（华睿 iRAYPLE）**全品类真实型号，升级为海康 / 大华**双品牌方案对比**；FA 镜头改为按目标视场反算工作距离；新增景深、衍射极限、曝光/运动模糊、卡口、光源尺寸与控制器功率校核；新增 BOM 复制 / CSV 导出 / 打印 PDF、数据表搜索排序与品牌筛选、参数记忆；剔除官网退市型号；新增桌面快捷方式脚本 |
 | v2.0 | 改用海康机器人真实型号（相机 247 / 镜头 457 / 光源 665）；新增远心镜头方案、光源选型模块、带宽与像面校核、全量数据表 |
 | v1.0 | 基于通用参数的手工计算页面 |

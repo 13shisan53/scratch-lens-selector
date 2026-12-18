@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>型号数据库 · 划痕检测光学选型助手</title>
+<meta name="description" content="海康机器人 × 大华华睿官网在售工业相机、FA 镜头、远心镜头、光源与控制器全量型号库，可搜索、排序、按品牌筛选。">
+<meta name="theme-color" content="#080c12">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body class="page-library">
+<header class="nav">
+  <div class="nav-in">
+    <a class="brand" href="index.html" title="返回首页">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#3fd0b9" stroke-width="1.9" stroke-linecap="round">
+          <circle cx="12" cy="12" r="8.2" stroke-opacity=".55"/>
+          <circle cx="12" cy="12" r="3.4"/>
+          <path d="M12 3.8v3M12 17.2v3M3.8 12h3M17.2 12h3"/>
+        </svg>
+      </span>
+      <span class="brand-txt"><b>划痕检测选型助手</b><small>Scratch Lens Selector</small></span>
+    </a>
+    <nav class="nav-links" aria-label="主导航"><a href="index.html">首页</a><a href="select.html">选型计算</a><a href="library.html" class="on">型号数据库</a><a href="guide.html">原理与打光</a></nav>
+    <span class="nav-ver">v3.1</span>
+  </div>
+</header>
+
+<div class="lib-page">
+  <div class="wrap">
+    <div class="lib-head">
+      <div>
+        <span class="eyebrow">Database</span>
+        <h1>型号数据库</h1>
+        <p class="lead">海康机器人 × 大华机器视觉（华睿 iRAYPLE）官网在售型号全量收录，已剔除「即将退市 / 已下架」产品。支持按品类切换、关键字搜索、点击表头排序与品牌筛选。</p>
+      </div>
+      <div class="lib-total">
+        <span>相机 <b>675</b></span>
+        <span>FA 镜头 <b>172</b></span>
+        <span>远心 <b>347</b></span>
+        <span>光源 <b>885</b></span>
+        <span>控制器 <b>20</b></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <div class="toolbar-in">
+      <div class="tabs" id="tabs" role="tablist" aria-label="型号品类">
+        <div class="tab on" data-k="cameras" role="tab">工业相机</div>
+        <div class="tab" data-k="lenses" role="tab">FA 镜头</div>
+        <div class="tab" data-k="tele" role="tab">远心镜头</div>
+        <div class="tab" data-k="lights" role="tab">光源</div>
+        <div class="tab" data-k="controls" role="tab">光源控制器</div>
+      </div>
+      <div class="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
+        <input id="q" type="search" placeholder="搜索型号 / 参数，例如 MV-CS050 / 环形 / 0.5×" aria-label="搜索型号或参数">
+      </div>
+      <select id="tblBrand" class="brandsel" aria-label="按品牌筛选">
+        <option value="">全部品牌</option>
+        <option value="HIK">海康</option>
+        <option value="DH">大华</option>
+      </select>
+      <span class="count-badge">共 <b id="rowCount">—</b> 条</span>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <p class="lead" id="tabDesc" style="font-size:12.5px;margin-bottom:12px"></p>
+    <div class="scroll" style="max-height:calc(100vh - 250px);min-height:360px">
+      <table id="tbl">
+        <thead></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="loadmore" id="moreWrap" style="display:none">
+      <button id="moreBtn" class="ghost" type="button">加载更多</button>
+    </div>
+    <p class="lib-note" id="tbl-note"></p>
+    <div class="grid-2" style="margin-top:20px">
+      <div class="card">
+        <h3>字段说明</h3>
+        <div class="src">相机：分辨率为有效像素，靶面来自官方「传感器类型 / 靶面尺寸」，像元为 μm；数据率按 8bit 全分辨率估算。镜头：FA 镜头的像面为最大兼容靶面对角线，工作距离需按视场反算。光源：部分型号官网未标注发光面尺寸，表中显示「—」，选型工具会按类型给出建议尺寸。</div>
+      </div>
+      <div class="card">
+        <h3>直接开始选型</h3>
+        <div class="src">数据库用于核对参数。要让工具按你的视场、划痕宽度、产线速度与工作距离自动组合出可落地方案，请前往 <a href="select.html">选型计算</a>。</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<footer class="foot">
+  <div class="foot-in">
+    <div>
+      <div class="foot-brand">划痕检测光学选型助手</div>
+      <p>海康机器人 × 大华机器视觉（华睿 iRAYPLE）双品牌实型号选型工具。型号与参数抓取自厂家官网，仅用于工程估算；采购前请以官方规格书、实拍与打光试验为准。</p>
+    </div>
+    <div class="foot-col">
+      <b>页面</b>
+      <a href="index.html">首页</a>
+      <a href="select.html">选型计算</a>
+      <a href="library.html">型号数据库</a>
+      <a href="guide.html">原理与打光</a>
+    </div>
+    <div class="foot-col">
+      <b>数据与源码</b>
+      <a href="https://www.hikrobotics.com/cn/machinevision" target="_blank" rel="noopener">海康机器人官网</a>
+      <a href="https://www.irayple.com/cn/product/vision" target="_blank" rel="noopener">大华 / 华睿官网</a>
+      <a href="https://github.com/13shisan53/scratch-lens-selector" target="_blank" rel="noopener">GitHub 仓库</a>
+    </div>
+  </div>
+  <div class="foot-bottom">© 2026 scratch-lens-selector · 型号与参数归各自权利人所有 · 数据更新 2026-10-26 22:57:55 / 2026-11-24 09:38:13</div>
+</footer>
+<script src="data/selector-data.js"></script>
+<script src="assets/site.js"></script>
+<script src="assets/library.js"></script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<div class="lib-page">
+  <div class="wrap">
+    <div class="lib-head">
+      <div>
+        <span class="eyebrow">Database</span>
+        <h1>型号数据库</h1>
+        <p class="lead">海康机器人 × 大华机器视觉（华睿 iRAYPLE）官网在售型号全量收录，已剔除「即将退市 / 已下架」产品。支持按品类切换、关键字搜索、点击表头排序与品牌筛选。</p>
+      </div>
+      <div class="lib-total">
+        <span>相机 <b>{{CAM}}</b></span>
+        <span>FA 镜头 <b>{{LENS}}</b></span>
+        <span>远心 <b>{{TELE}}</b></span>
+        <span>光源 <b>{{LIGHT}}</b></span>
+        <span>控制器 <b>{{CTRL}}</b></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <div class="toolbar-in">
+      <div class="tabs" id="tabs" role="tablist" aria-label="型号品类">
+        <div class="tab on" data-k="cameras" role="tab">工业相机</div>
+        <div class="tab" data-k="lenses" role="tab">FA 镜头</div>
+        <div class="tab" data-k="tele" role="tab">远心镜头</div>
+        <div class="tab" data-k="lights" role="tab">光源</div>
+        <div class="tab" data-k="controls" role="tab">光源控制器</div>
+      </div>
+      <div class="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
+        <input id="q" type="search" placeholder="搜索型号 / 参数，例如 MV-CS050 / 环形 / 0.5×" aria-label="搜索型号或参数">
+      </div>
+      <select id="tblBrand" class="brandsel" aria-label="按品牌筛选">
+        <option value="">全部品牌</option>
+        <option value="HIK">海康</option>
+        <option value="DH">大华</option>
+      </select>
+      <span class="count-badge">共 <b id="rowCount">—</b> 条</span>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <p class="lead" id="tabDesc" style="font-size:12.5px;margin-bottom:12px"></p>
+    <div class="scroll" style="max-height:calc(100vh - 250px);min-height:360px">
+      <table id="tbl">
+        <thead></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="loadmore" id="moreWrap" style="display:none">
+      <button id="moreBtn" class="ghost" type="button">加载更多</button>
+    </div>
+    <p class="lib-note" id="tbl-note"></p>
+    <div class="grid-2" style="margin-top:20px">
+      <div class="card">
+        <h3>字段说明</h3>
+        <div class="src">相机：分辨率为有效像素，靶面来自官方「传感器类型 / 靶面尺寸」，像元为 μm；数据率按 8bit 全分辨率估算。镜头：FA 镜头的像面为最大兼容靶面对角线，工作距离需按视场反算。光源：部分型号官网未标注发光面尺寸，表中显示「—」，选型工具会按类型给出建议尺寸。</div>
+      </div>
+      <div class="card">
+        <h3>直接开始选型</h3>
+        <div class="src">数据库用于核对参数。要让工具按你的视场、划痕宽度、产线速度与工作距离自动组合出可落地方案，请前往 <a href="select.html">选型计算</a>。</div>
+      </div>
+    </div>
+  </div>
+</div>
